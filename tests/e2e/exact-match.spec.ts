@@ -119,3 +119,17 @@ test('public dashboard does not claim an unavailable browser-local evidence stor
   await expect(page.getByRole('heading', { name: 'Current Results' })).toBeVisible();
   await expect(page.locator('body')).not.toContainText(/Local workspace \/ browser-only|No claims or results exist in this browser yet/i);
 });
+
+test('public entry shows sign-in without mounting restricted modules', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Module pages' })).toHaveCount(0);
+  for (const route of ['/claims', '/evidence', '/receipts', '/connectors', '/rules', '/attacks', '/continuity', '/admin']) {
+    await page.goto(route);
+    await expect(page.getByRole('heading', { name: 'Reviewer authorization required' })).toBeVisible();
+    await expect(page.getByTestId('repository-intake')).toHaveCount(0);
+    await expect(page.getByTestId('connector-list')).toHaveCount(0);
+  }
+  await page.getByRole('link', { name: 'Reviewer login' }).click();
+  await expect(page.getByRole('heading', { name: 'Admin login' })).toBeVisible();
+});
