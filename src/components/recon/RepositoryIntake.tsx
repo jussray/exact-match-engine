@@ -76,7 +76,7 @@ export function RepositoryIntake() {
       <div>
         <p className="text-[10px] font-semibold uppercase tracking-widest text-primary">ULTRATHINK intake</p>
         <h2 className="mt-1 text-base font-semibold">Repository claim → evidence → reconciliation → receipt</h2>
-        <p className="mt-1 text-xs text-muted-foreground">The default target is the real public ULTRATHINK repository. Private repositories require a server-side GITHUB_TOKEN.</p>
+        <p className="mt-1 text-xs text-muted-foreground">The default target is the real public ULTRATHINK repository. Private repository reads are disabled pending scoped server-side authorization.</p>
       </div>
 
       <div className="grid gap-3 md:grid-cols-[1fr_160px_auto]">
