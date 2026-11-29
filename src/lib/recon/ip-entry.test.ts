@@ -6,9 +6,9 @@ describe("public GitHub witness", () => {
   it("never sends privileged credentials and rejects redirects", async () => {
     vi.stubEnv("GITHUB_TOKEN", "fixture-secret");
     try {
-      const transport = vi.fn(async (_url: string, init: RequestInit) => {
-        expect(new Headers(init.headers).has("Authorization")).toBe(false);
-        expect(init.redirect).toBe("error");
+      const transport = vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+        expect(new Headers(init?.headers).has("Authorization")).toBe(false);
+        expect(init?.redirect).toBe("error");
         return new Response(JSON.stringify({ sha: "a".repeat(40) }));
       });
       const result = await readPublicGitHubHead({owner:"example",repo:"sample",branch:"main"}, transport);
