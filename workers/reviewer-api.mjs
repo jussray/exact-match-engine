@@ -84,8 +84,9 @@ export function validSnapshot(body) {
 
 export async function handleReviewerApi(request, env, verify = verifyAccessToken) {
   const url = new URL(request.url);
+  if (url.pathname === "/api/reviewer-status") return request.method === "GET" ? json({ configured: configured(env) }) : json({ error: "method_not_allowed" }, 405);
   if (!url.pathname.startsWith(PREFIX)) return null;
-  if (url.pathname !== PREFIX + "session" && url.pathname !== PREFIX + "workspace") return json({ error: "not_found" }, 404);
+  if (url.pathname !== PREFIX + "session" && url.pathname !== PREFIX + "workspace" && url.pathname !== PREFIX + "enter") return json({ error: "not_found" }, 404);
   if (!configured(env)) return json({ error: "reviewer_service_unconfigured" }, 503);
   if (url.origin !== env.PUBLIC_ORIGIN) return json({ error: "forbidden_origin" }, 403);
   try {
@@ -94,6 +95,10 @@ export async function handleReviewerApi(request, env, verify = verifyAccessToken
     const db = env.EXACT_MATCH_DB;
     const member = await db.prepare("SELECT role FROM reviewer_members WHERE subject = ? AND email = ? AND enabled = 1").bind(identity.subject, identity.email).first();
     if (!member || !["admin","reviewer"].includes(member.role)) return json({ error: "reviewer_required" }, 403);
+    if (url.pathname === PREFIX + "enter") {
+      if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+      return new Response(null, { status: 303, headers: { Location: "/admin", "Cache-Control": "no-store" } });
+    }
     if (url.pathname === PREFIX + "session") {
       if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
       return json({ user: { id: identity.subject, email: identity.email }, role: member.role });

@@ -9,11 +9,10 @@ import {
   type ReactNode,
 } from "react";
 import { useAuth } from "../auth";
-import { supabase } from "../supabase";
+import { readWorkspace, writeWorkspace } from "../reviewer-client";
 import { DEFAULT_RULES, fingerprint, reconcileClaim, retainById, upsertById } from "./engine";
 import type { Claim, Evidence, ReconOutcome, ReconState } from "./types";
 
-const WORKSPACE_KEY = "exact-match";
 
 export function emptyState(): ReconState {
   return { claims: [], evidence: [], receipts: [], runs: [], continuity: [], cookies: [], attacks: [], rules: DEFAULT_RULES };
@@ -77,95 +76,82 @@ export function ReconProvider({ children }: { children: ReactNode }) {
   const [persistenceError, setPersistenceError] = useState("");
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const saveChain = useRef<Promise<void>>(Promise.resolve());
+  const generation = useRef(0);
+  const revision = useRef<number | null>(null);
+  const savedSnapshot = useRef<ReconState | null>(null);
+  const blocked = useRef(true);
+  const controller = useRef<AbortController | null>(null);
 
   useEffect(() => {
     if (!auth.ready) return;
-
+    const current = ++generation.current;
+    const abort = new AbortController();
+    controller.current = abort;
+    blocked.current = true;
+    revision.current = null;
+    savedSnapshot.current = null;
+    saveChain.current = Promise.resolve();
     setSessionRun(null);
+    setState(emptyState());
     setPersistenceError("");
     setLastSavedAt(null);
     setBackendLoaded(false);
-
-    if (!supabase) {
-      setState(emptyState());
-      setPersistence("unconfigured");
+    if (!auth.configured || !auth.canReview) {
+      setPersistence(auth.configured ? "unauthorized" : "unconfigured");
       setHydrated(true);
-      return;
-    }
-
-    if (!auth.canReview) {
-      setState(emptyState());
-      setPersistence("unauthorized");
-      setHydrated(true);
-      return;
-    }
-
-    let cancelled = false;
-    setHydrated(false);
-    setPersistence("loading");
-
-    void supabase
-      .from("recon_workspace_state")
-      .select("state,updated_at")
-      .eq("workspace_key", WORKSPACE_KEY)
-      .maybeSingle()
-      .then(({ data, error }) => {
-        if (cancelled) return;
-        if (error) {
-          setState(emptyState());
-          setPersistence("error");
-          setPersistenceError(error.message);
-          setHydrated(true);
-          return;
-        }
-        const row = data as { state?: unknown; updated_at?: string } | null;
-        setState(normalizePersistedState(row?.state));
-        setLastSavedAt(row?.updated_at ?? null);
+    } else {
+      setHydrated(false);
+      setPersistence("loading");
+      void readWorkspace(abort.signal).then(row => {
+        if (current !== generation.current || abort.signal.aborted) return;
+        const loaded = normalizePersistedState(row.state);
+        revision.current = row.revision;
+        savedSnapshot.current = loaded;
+        blocked.current = false;
+        setState(loaded);
+        setLastSavedAt(row.updated_at);
         setBackendLoaded(true);
         setPersistence("saved");
         setHydrated(true);
+      }).catch(err => {
+        if (current !== generation.current || abort.signal.aborted) return;
+        setPersistence("error");
+        setPersistenceError(err instanceof Error ? err.message : "Workspace load failed.");
+        setHydrated(true);
       });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [auth.ready, auth.canReview, auth.user?.id]);
+    }
+    return () => { generation.current++; blocked.current = true; abort.abort(); };
+  }, [auth.ready, auth.configured, auth.canReview, auth.user?.id]);
 
   useEffect(() => {
-    const db = supabase;
-    if (!hydrated || !backendLoaded || !auth.canReview || !db) return;
+    if (!hydrated || !backendLoaded || !auth.canReview || blocked.current || state === savedSnapshot.current) return;
     const snapshot = state;
-    const updatedBy = auth.user?.id ?? null;
+    const current = generation.current;
+    const signal = controller.current?.signal;
     setPersistence("saving");
-
     saveChain.current = saveChain.current.then(async () => {
-      const { error } = await db.from("recon_workspace_state").upsert(
-        {
-          workspace_key: WORKSPACE_KEY,
-          state: snapshot,
-          updated_at: new Date().toISOString(),
-          updated_by: updatedBy,
-        },
-        { onConflict: "workspace_key" },
-      );
-
-      if (error) {
+      if (current !== generation.current || blocked.current || revision.current === null || signal?.aborted) return;
+      try {
+        const result = await writeWorkspace(snapshot, revision.current, signal);
+        if (current !== generation.current || signal?.aborted) return;
+        revision.current = result.revision;
+        savedSnapshot.current = snapshot;
+        setPersistenceError("");
+        setPersistence("saved");
+        setLastSavedAt(result.updated_at);
+      } catch (err) {
+        if (current !== generation.current || signal?.aborted) return;
+        blocked.current = true;
         setPersistence("error");
-        setPersistenceError(error.message);
-        return;
+        setPersistenceError(err instanceof Error ? err.message : "Workspace save failed.");
       }
-
-      setPersistenceError("");
-      setPersistence("saved");
-      setLastSavedAt(new Date().toISOString());
     });
   }, [state, hydrated, backendLoaded, auth.canReview, auth.user?.id]);
 
-  const canMutate = auth.canReview && backendLoaded && persistence !== "error";
-
+  const canMutate = auth.canReview && backendLoaded && persistence !== "error" && !blocked.current;
   const requireWritable = useCallback(() => {
     if (!auth.canReview) throw new Error("Reviewer authorization is required.");
-    if (!backendLoaded || !supabase) throw new Error("Exact Match database is not ready.");
+    if (!backendLoaded || blocked.current || revision.current === null) throw new Error("Exact Match database is not ready. Reload before editing.");
     if (persistence === "error") throw new Error(`Exact Match persistence is blocked: ${persistenceError || "unknown database error"}`);
   }, [auth.canReview, backendLoaded, persistence, persistenceError]);
 

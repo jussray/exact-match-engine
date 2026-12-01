@@ -10,3 +10,5 @@ This branch stages the D1 reviewer API, not the complete migration. Production r
 6. Confirm protected review, exact release identity and rollback before deployment. Preserve any legacy data and configuration until migration and rollback are verified.
 
 No infrastructure creation, secret installation, permission edits, data movement, activation or deployment is authorized by this document.
+
+Client migration staged: same-origin reviewer-status, session, enter, workspace endpoints; no password collection. Access login must protect the enter/session/workspace paths with one approved audience. Public status must remain outside the Access redirect. Worker entrypoint and actual build pipeline still require integration, and tests must run on the exact candidate. Legacy Supabase files remain retained.
