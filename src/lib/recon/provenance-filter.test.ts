@@ -104,8 +104,8 @@ describe("CSV Export Formatting & Sanitization", () => {
 
   it("neutralizes formula-like values to prevent spreadsheet code execution", () => {
     expect(csvCell("=SUM(A1:B10)")).toBe('"\'=SUM(A1:B10)"');
-    expect(csvCell("+123456")).toBe('"\'\+123456"');
-    expect(csvCell("-789012")).toBe('"\'\-789012"');
+    expect(csvCell("+123456")).toBe('"\'+123456"');
+    expect(csvCell("-789012")).toBe('"\'-789012"');
     expect(csvCell("@cmd")).toBe('"\'@cmd"');
   });
 
