@@ -8,7 +8,11 @@ import {
 } from "./completion";
 
 const receipts = [
-  { id: "RCP-AAA", truth_state: "BLOCKED" as const, result: "exact_version_mismatch" as const },
+  {
+    id: "RCP-AAA",
+    truth_state: "BLOCKED" as const,
+    result: "exact_version_mismatch" as const,
+  },
   { id: "RCP-BBB", truth_state: "VERIFIED" as const, result: "match" as const },
 ];
 
@@ -30,12 +34,19 @@ describe("completion payload", () => {
     expect(payload.browser_local_demo).toBe(false);
     expect(payload.persistence).toBe("reviewer_database");
     expect(payload.note.toLowerCase()).toContain("identity is not proven");
-    expect(payload.note.toLowerCase()).toContain("database-backed reviewer workspace");
+    expect(payload.note.toLowerCase()).toContain(
+      "database-backed reviewer workspace",
+    );
   });
 
   it("contains only allow-listed receipt fields", () => {
-    expect(Object.keys(payload.receipts[0]!).sort()).toEqual(["id", "result", "truth_state"]);
+    expect(Object.keys(payload.receipts[0]!).sort()).toEqual([
+      "id",
+      "result",
+      "truth_state",
+    ]);
     const json = JSON.stringify(payload).toLowerCase();
-    for (const leak of ["@gmail", "mailto:", "password"]) expect(json.includes(leak)).toBe(false);
+    for (const leak of ["@gmail", "mailto:", "password"])
+      expect(json.includes(leak)).toBe(false);
   });
 });

@@ -11,10 +11,15 @@ export function getSessionId(): string {
   try {
     const existing = window.sessionStorage.getItem(SESSION_KEY);
     if (existing) return existing;
-    const id = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `s-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
+    const id =
+      typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? crypto.randomUUID()
+        : `s-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
     window.sessionStorage.setItem(SESSION_KEY, id);
     return id;
-  } catch { return "session-unavailable"; }
+  } catch {
+    return "session-unavailable";
+  }
 }
 
 export interface CompletionReceiptPayload {
@@ -32,7 +37,8 @@ export interface CompletionReceiptPayload {
   note: string;
 }
 
-export const COMPLETION_NOTE = "Identity is not proven by this receipt. This non-authorizing receipt records a user-triggered reconciliation run from the database-backed reviewer workspace; it grants no authority and authorizes no merge, deploy, publish, spend or external mutation.";
+export const COMPLETION_NOTE =
+  "Identity is not proven by this receipt. This non-authorizing receipt records a user-triggered reconciliation run from the database-backed reviewer workspace; it grants no authority and authorizes no merge, deploy, publish, spend or external mutation.";
 
 export function buildCompletionPayload(
   receipts: Pick<ReconciliationReceipt, "id" | "truth_state" | "result">[],
@@ -46,7 +52,11 @@ export function buildCompletionPayload(
     completed_at: opts.completed_at,
     session_id: opts.session_id,
     receipt_ids: receipts.map((r) => r.id),
-    receipts: receipts.map((r) => ({ id: r.id, truth_state: r.truth_state, result: r.result })),
+    receipts: receipts.map((r) => ({
+      id: r.id,
+      truth_state: r.truth_state,
+      result: r.result,
+    })),
     persistence: "reviewer_database",
     browser_local_demo: false,
     authorizing: false,
