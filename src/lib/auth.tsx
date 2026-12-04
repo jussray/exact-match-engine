@@ -9,6 +9,7 @@ import {
 } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase, supabaseConfigured } from "./supabase";
+import { createSessionObserver } from "./customer-session";
 
 export type ReviewerRole = "admin" | "reviewer";
 
@@ -39,22 +40,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    let cancelled = false;
-    void supabase.auth.getUser().then(({ data, error }) => {
-      if (cancelled) return;
-      setUser(error ? null : data.user);
-      setReady(true);
+    const client = supabase;
+    const observer = createSessionObserver<User>(async (token) => {
+      const { data, error } = await client.auth.getUser(token);
+      return error ? null : data.user;
+    }, (verifiedUser, verifiedReady) => {
+      setUser(verifiedUser);
+      setReady(verifiedReady);
     });
 
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!cancelled) {
-        setUser(session?.user ?? null);
-        setReady(true);
-      }
+    const { data } = client.auth.onAuthStateChange((_event, session) => {
+      observer.observe(session?.access_token ?? null);
     });
 
     return () => {
-      cancelled = true;
+      observer.invalidate();
       data.subscription.unsubscribe();
     };
   }, []);
@@ -68,7 +68,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await supabase.auth.signOut();
       throw new Error("This account is authenticated but is not an authorized Exact Match reviewer.");
     }
-    setUser(data.user);
   }, []);
 
   const signOut = useCallback(async () => {
