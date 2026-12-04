@@ -1,3 +1,4 @@
+import { reviewerHeaders } from "@/lib/reviewer-headers";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -37,7 +38,7 @@ export function RepositoryIntake() {
     setBusy(true);
     setError("");
     try {
-      const result = await readHead({ data: { ...parsed, branch } });
+      const result = await readHead({ headers: await reviewerHeaders(), data: { ...parsed, branch } });
       setObservation(result);
       setExpected((current) => current || result.sha);
       setLastRun(null);

@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireReviewer } from "./reviewer-access.server";
 import { readPublicGitHubHead } from "./public-github-head";
 
 const input = z.object({
@@ -10,4 +11,4 @@ const input = z.object({
 
 export const readGitHubHead = createServerFn({ method: "GET" })
   .validator((data) => input.parse(data))
-  .handler(async ({ data }) => readPublicGitHubHead(data));
+  .handler(async ({ data }) => { await requireReviewer(); return readPublicGitHubHead(data); });

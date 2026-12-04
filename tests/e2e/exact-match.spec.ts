@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const reviewerEmail = process.env.E2E_REVIEWER_EMAIL;
 const reviewerPassword = process.env.E2E_REVIEWER_PASSWORD;
@@ -9,12 +9,37 @@ const persistenceConfigured = Boolean(
   reviewerPassword,
 );
 
+async function signInReviewer(page: Page) {
+  test.skip(!persistenceConfigured, 'Requires a configured reviewer account for protected dashboard coverage.');
+  await page.goto('/admin/login');
+  await page.getByLabel('Email').fill(reviewerEmail!);
+  await page.getByLabel('Password').fill(reviewerPassword!);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL(/\/admin\/?$/);
+}
+
+test('signup and login are public but direct account and proof routes stay restricted', async ({ page }) => {
+  await page.goto('/signup');
+  await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
+  await expect(page.getByLabel('Email')).toBeVisible();
+  await expect(page.getByLabel('Password')).toBeVisible();
+  await page.getByRole('link', { name: /Already have an account/ }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  await page.goto('/account');
+  await expect(page.getByRole('heading', { name: 'Sign in to open your account' })).toBeVisible();
+  await expect(page.getByText('Newsletter:', { exact: false })).toHaveCount(0);
+  await page.goto('/receipts');
+  await expect(page.getByRole('heading', { name: 'Reviewer authorization required' })).toBeVisible();
+});
+
 test('home is a truthful customer-facing verification lab', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /Does It Exactly Match Reality/i })).toBeVisible();
-  await expect(page.getByRole('status', { name: /Comparison status:/ })).toContainText('Awaiting comparison');
+  await expect(page.getByRole('status', { name: /Comparison status:/ })).toHaveCount(0);
   await expect(page.locator('body')).not.toContainText(/ULTRATHINK|Founder Control Room|FOUNDER VERIFIED|98\.7%|PROOF VALIDATED/i);
-  await expect(page.getByRole('link', { name: /Run an Exact Match/i })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Create an account/i })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Export CSV' })).toHaveCount(0);
 });
 
 test('reduced motion disables scanner animation', async ({ page }) => {
@@ -74,8 +99,11 @@ test('reviewer runs a real GitHub claim to receipt and database state survives a
   await freshContext.close();
 });
 
-test('native witness date inputs restore shared URLs and stay read-only when signed out', async ({ page }) => {
+test('native witness date inputs restore shared URLs for reviewers', async ({ page }) => {
+  await signInReviewer(page);
   await page.goto('/?from=2031-01-01&to=2031-01-10');
+  await expect(page.getByRole('heading', { name: 'Current Results' })).toBeVisible();
+  await expect(page.locator('body')).not.toContainText(/Local workspace \/ browser-only|No claims or results exist in this browser yet/i);
   const from = page.getByTestId('prov-from');
   const to = page.getByTestId('prov-to');
   const exportButton = page.getByRole('button', { name: 'Export CSV' });
@@ -98,6 +126,7 @@ test('native witness date inputs restore shared URLs and stay read-only when sig
 });
 
 test('witness range presets remain operable without optional calendar and popover dependencies', async ({ page }) => {
+  await signInReviewer(page);
   await page.goto('/');
   for (const days of [7, 30, 90]) {
     await page.getByRole('button', { name: `Last ${days} days` }).click();
@@ -114,15 +143,20 @@ test('public reviewer login does not expose provisioning instructions', async ({
   await expect(page.locator('body')).not.toContainText(/infra\/supabase|VITE_SUPABASE_|app metadata|Provision an Exact Match-owned/i);
 });
 
-test('public dashboard does not claim an unavailable browser-local evidence store', async ({ page }) => {
+test('public welcome hides results and does not claim browser-local evidence storage', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Current Results' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Does It Exactly Match Reality/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Current Results' })).toHaveCount(0);
   await expect(page.locator('body')).not.toContainText(/Local workspace \/ browser-only|No claims or results exist in this browser yet/i);
 });
 
 test('public entry shows sign-in without mounting restricted modules', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
+  for (const landmark of ['banner', 'main'] as const) {
+    const signIn = page.getByRole(landmark).getByRole('link', { name: 'Sign in', exact: true });
+    await expect(signIn).toBeVisible();
+    await expect(signIn).toHaveAttribute('href', '/login');
+  }
   await expect(page.getByRole('navigation', { name: 'Module pages' })).toHaveCount(0);
   for (const route of ['/claims', '/evidence', '/receipts', '/connectors', '/rules', '/attacks', '/continuity', '/admin']) {
     await page.goto(route);
