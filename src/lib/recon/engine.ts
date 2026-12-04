@@ -60,3 +60,6 @@ export function reconcileClaim(claim:Claim,evidence:Evidence[],rules:Reconciliat
 
 export function upsertById<T extends {id:string}>(existing:T[],incoming:T[]):T[]{const map=new Map(existing.map((x)=>[x.id,x]));for(const item of incoming)map.set(item.id,item);return Array.from(map.values());}
 export function retainById<T extends {id:string}>(existing:T[],incoming:T[]):T[]{const map=new Map(existing.map((x)=>[x.id,x]));for(const item of incoming)if(!map.has(item.id))map.set(item.id,item);return Array.from(map.values());}
+
+export { compareLegalEvidence } from "./legal-evidence";
+export type { LegalEvidenceReceipt } from "./legal-evidence";
