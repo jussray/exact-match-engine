@@ -1,0 +1,11 @@
+{
+  "application": "exact-match-engine",
+  "repository": "jussray/exact-match-engine",
+  "commitSHA": "49eb1baa2af6e4bfd71c25d177b36ae68d6956e4",
+  "criterion": "Ecosystem onboarding inventory: repository inventoried at an exact head with root structure and component presence read from the portfolio audit matrix; staged export set generated from the house skill sources.",
+  "observedAt": "2026-12-02T14:04:48Z",
+  "evidenceHash": "4102f008dee5f5134b3c2888947bdd9304dc0c761ba0713a8960519292f87cb4",
+  "evidenceSource": "Export wave 3 prep fresh connector readbacks at the named head (portfolio audit never read this repo)",
+  "status": "INFERRED",
+  "authorizationGranted": false
+}
