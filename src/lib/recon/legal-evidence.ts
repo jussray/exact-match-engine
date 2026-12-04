@@ -14,17 +14,17 @@ function parseReceipt(input:unknown, project:string, nowMs:number):LegalEvidence
     !input||typeof input!=='object'||Array.isArray(input)) return null;
  const raw=input as Record<string,unknown>;
  if(Object.keys(raw).length!==KEYS.length||KEYS.some(k=>!Object.hasOwn(raw,k))||
-    raw.schema!==SCHEMA||raw.source!=='truth-weaver'||raw.project!==project||
-    raw.authorizing!==false||raw.complianceVerified!==false||
-    typeof raw.researchStatus!=='string'||!STATUSES.includes(raw.researchStatus)||
-    typeof raw.fingerprint!=='string'||!SHA.test(raw.fingerprint)||/^0+$/.test(raw.fingerprint)||
-    typeof raw.freshness!=='string'||!['FRESH','STALE','UNBOUND'].includes(raw.freshness)||
-    typeof raw.observedAt!=='string') return null;
- const observed=Date.parse(raw.observedAt);
- if(!Number.isFinite(observed)||observed<=0||observed>nowMs||new Date(observed).toISOString()!==raw.observedAt) return null;
- return {schema:SCHEMA,project,source:'truth-weaver',researchStatus:raw.researchStatus,
-   fingerprint:raw.fingerprint,freshness:raw.freshness as LegalEvidenceReceipt['freshness'],
-   observedAt:raw.observedAt,authorizing:false,complianceVerified:false};
+    raw['schema']!==SCHEMA||raw['source']!=='truth-weaver'||raw['project']!==project||
+    raw['authorizing']!==false||raw['complianceVerified']!==false||
+    typeof raw['researchStatus']!=='string'||!STATUSES.includes(raw['researchStatus'])||
+    typeof raw['fingerprint']!=='string'||!SHA.test(raw['fingerprint'])||/^0+$/.test(raw['fingerprint'])||
+    typeof raw['freshness']!=='string'||!['FRESH','STALE','UNBOUND'].includes(raw['freshness'])||
+    typeof raw['observedAt']!=='string') return null;
+ const observed=Date.parse(raw['observedAt']);
+ if(!Number.isFinite(observed)||observed<=0||observed>nowMs||new Date(observed).toISOString()!==raw['observedAt']) return null;
+ return {schema:SCHEMA,project,source:'truth-weaver',researchStatus:raw['researchStatus'],
+   fingerprint:raw['fingerprint'],freshness:raw['freshness'] as LegalEvidenceReceipt['freshness'],
+   observedAt:raw['observedAt'],authorizing:false,complianceVerified:false};
 }
 function fresh(receipt:LegalEvidenceReceipt,nowMs:number) {
  return receipt.freshness==='FRESH'&&nowMs-Date.parse(receipt.observedAt)<=MAX_AGE_MS;
