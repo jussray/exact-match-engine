@@ -39,7 +39,6 @@ test('home is a truthful customer-facing verification lab', async ({ page }) => 
   await expect(page.getByRole('status', { name: /Comparison status:/ })).toHaveCount(0);
   await expect(page.locator('body')).not.toContainText(/ULTRATHINK|Founder Control Room|FOUNDER VERIFIED|98\.7%|PROOF VALIDATED/i);
   await expect(page.getByRole('link', { name: /Create an account/i })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Sign in', exact: true }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Export CSV' })).toHaveCount(0);
 });
 
@@ -103,6 +102,8 @@ test('reviewer runs a real GitHub claim to receipt and database state survives a
 test('native witness date inputs restore shared URLs for reviewers', async ({ page }) => {
   await signInReviewer(page);
   await page.goto('/?from=2031-01-01&to=2031-01-10');
+  await expect(page.getByRole('heading', { name: 'Current Results' })).toBeVisible();
+  await expect(page.locator('body')).not.toContainText(/Local workspace \/ browser-only|No claims or results exist in this browser yet/i);
   const from = page.getByTestId('prov-from');
   const to = page.getByTestId('prov-to');
   const exportButton = page.getByRole('button', { name: 'Export CSV' });
@@ -142,15 +143,20 @@ test('public reviewer login does not expose provisioning instructions', async ({
   await expect(page.locator('body')).not.toContainText(/infra\/supabase|VITE_SUPABASE_|app metadata|Provision an Exact Match-owned/i);
 });
 
-test('public dashboard does not claim an unavailable browser-local evidence store', async ({ page }) => {
+test('public welcome hides results and does not claim browser-local evidence storage', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Current Results' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Does It Exactly Match Reality/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Current Results' })).toHaveCount(0);
   await expect(page.locator('body')).not.toContainText(/Local workspace \/ browser-only|No claims or results exist in this browser yet/i);
 });
 
 test('public entry shows sign-in without mounting restricted modules', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
+  for (const landmark of ['banner', 'main'] as const) {
+    const signIn = page.getByRole(landmark).getByRole('link', { name: 'Sign in', exact: true });
+    await expect(signIn).toBeVisible();
+    await expect(signIn).toHaveAttribute('href', '/login');
+  }
   await expect(page.getByRole('navigation', { name: 'Module pages' })).toHaveCount(0);
   for (const route of ['/claims', '/evidence', '/receipts', '/connectors', '/rules', '/attacks', '/continuity', '/admin']) {
     await page.goto(route);
