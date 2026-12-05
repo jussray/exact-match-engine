@@ -61,11 +61,16 @@ export function ProvenanceFilter({
   );
   const inverted = Boolean(from && to && from > to);
   const invalid = Boolean(
-    (from && localDayBound(from, "start") === null) || (to && localDayBound(to, "end") === null),
+    (from && localDayBound(from, "start") === null) ||
+    (to && localDayBound(to, "end") === null),
   );
   const [exportError, setExportError] = useState("");
   return (
-    <section className="border-t border-border py-12" aria-labelledby="prov-h" data-testid="provenance-filter">
+    <section
+      className="border-t border-border py-12"
+      aria-labelledby="prov-h"
+      data-testid="provenance-filter"
+    >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="flex items-center gap-2 text-xs uppercase text-primary">
@@ -81,9 +86,13 @@ export function ProvenanceFilter({
           onClick={() => {
             setExportError("");
             void deliverFile(
-              new Blob([witnessReceiptsCsv(rows)], { type: "text/csv;charset=utf-8" }),
+              new Blob([witnessReceiptsCsv(rows)], {
+                type: "text/csv;charset=utf-8",
+              }),
               `witness-receipts-${from || "all"}-${to || "all"}.csv`,
-            ).catch(() => setExportError("The download could not start. Please try again."));
+            ).catch(() =>
+              setExportError("The download could not start. Please try again."),
+            );
           }}
         >
           <Download /> Export CSV
@@ -96,7 +105,9 @@ export function ProvenanceFilter({
             role="group"
             aria-label="Quick date ranges"
           >
-            <span className="mr-2 text-xs text-muted-foreground">Quick range</span>
+            <span className="mr-2 text-xs text-muted-foreground">
+              Quick range
+            </span>
             {([7, 30, 90] as const).map((days) => {
               const range = presetWitnessRange(days);
               const active = from === range.from && to === range.to;
@@ -138,7 +149,11 @@ export function ProvenanceFilter({
               <RotateCcw /> Reset
             </Button>
           </form>
-          <p className="mt-4 text-xs text-muted-foreground" role="status" aria-live="polite">
+          <p
+            className="mt-4 text-xs text-muted-foreground"
+            role="status"
+            aria-live="polite"
+          >
             {invalid
               ? "Choose valid calendar dates to see receipts."
               : inverted
@@ -166,10 +181,14 @@ export function ProvenanceFilter({
                       params={{ claimId: r.claim_id }}
                       className="break-all text-sm hover:text-primary"
                     >
-                      <span className="text-primary">{r.field || "Receipt"}</span> ·{" "}
-                      {r.result.replace(/_/g, " ")}
+                      <span className="text-primary">
+                        {r.field || "Receipt"}
+                      </span>{" "}
+                      · {r.result.replace(/_/g, " ")}
                     </Link>
-                    <p className="mt-1 break-all text-[10px] text-muted-foreground">{r.id}</p>
+                    <p className="mt-1 break-all text-[10px] text-muted-foreground">
+                      {r.id}
+                    </p>
                     <p className="mt-2 text-xs text-muted-foreground">
                       {r.witness_provider || "Provider not recorded"} ·{" "}
                       {r.witness_class || "Class not recorded"}
@@ -177,7 +196,9 @@ export function ProvenanceFilter({
                     </p>
                   </div>
                   <div className="min-w-0 text-xs sm:text-right">
-                    <time dateTime={witnessTime(r)}>{formatWitnessTime(witnessTime(r))}</time>
+                    <time dateTime={witnessTime(r)}>
+                      {formatWitnessTime(witnessTime(r))}
+                    </time>
                     <p className="mt-1 text-[10px] text-muted-foreground">
                       {r.witness_retrieved_at
                         ? "Witness retrieved"
@@ -195,7 +216,9 @@ export function ProvenanceFilter({
                           <ExternalLink size={12} className="shrink-0" />
                         </a>
                       ) : (
-                        <p className="mt-2 break-all text-muted-foreground">{r.witness_source}</p>
+                        <p className="mt-2 break-all text-muted-foreground">
+                          {r.witness_source}
+                        </p>
                       ))}
                   </div>
                 </li>
@@ -213,18 +236,23 @@ export function ProvenanceFilter({
           )}
         </div>
         <aside className="border-l border-observed/50 pl-5 text-xs leading-6 text-muted-foreground">
-          <h3 className="font-semibold text-foreground">Choose a witness date range</h3>
+          <h3 className="font-semibold text-foreground">
+            Choose a witness date range
+          </h3>
           <p className="mt-2">
-            Choose From and To, or a quick range ending today. Both days are included in your time
-            zone. Leave a date empty for no limit; Reset shows all receipts.
+            Choose From and To, or a quick range ending today. Both days are
+            included in your time zone. Leave a date empty for no limit; Reset
+            shows all receipts.
           </p>
           <p className="mt-3">
-            Each result is a finding from reconciliation, dated when its witness was retrieved. If
-            retrieval was not recorded, its receipt creation date is used.
+            Each result is a finding from reconciliation, dated when its witness
+            was retrieved. If retrieval was not recorded, its receipt creation
+            date is used.
           </p>
           <p className="mt-3">
-            The page link restores your dates, not your records. CSV downloads include the shown
-            receipts and UTC times. These records are browser-local and do not approve anything.
+            The page link restores your dates, not your records. CSV downloads
+            include the shown receipts and UTC times. These records are
+            browser-local and do not approve anything.
           </p>
         </aside>
       </div>
