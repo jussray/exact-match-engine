@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireReviewer } from "./reviewer-access.server";
 import { generateGapChecklist } from "./ai-review.server";
 const s = (n: number) => z.string().max(n).optional();
 const inputSchema = z.object({
@@ -27,4 +28,7 @@ const inputSchema = z.object({
 });
 export const generateEvidenceChecklist = createServerFn({ method: "POST" })
   .validator((data) => inputSchema.parse(data))
-  .handler(async ({ data }) => generateGapChecklist(data));
+  .handler(async ({ data }) => {
+    await requireReviewer();
+    return generateGapChecklist(data);
+  });

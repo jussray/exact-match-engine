@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireReviewer } from "./reviewer-access.server";
 import { generateClaimReview } from "./ai-review.server";
 const inputSchema = z.object({
   claim: z.object({
@@ -24,4 +25,7 @@ const inputSchema = z.object({
 });
 export const reviewClaimEvidence = createServerFn({ method: "POST" })
   .validator((data) => inputSchema.parse(data))
-  .handler(async ({ data }) => generateClaimReview(data));
+  .handler(async ({ data }) => {
+    await requireReviewer();
+    return generateClaimReview(data);
+  });

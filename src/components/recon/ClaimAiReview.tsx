@@ -1,3 +1,4 @@
+import { reviewerHeaders } from "@/lib/reviewer-headers";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
@@ -51,6 +52,7 @@ export function ClaimAiReview({
             setFindingStatuses({});
             try {
               const next = await review({
+                headers: await reviewerHeaders(),
                 data: {
                   claim: {
                     statement: claim.statement,

@@ -1,3 +1,4 @@
+import { reviewerHeaders } from "@/lib/reviewer-headers";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { readGitHubHead } from "@/lib/recon/github.functions";
@@ -31,6 +32,7 @@ export function GitHubWitness({ claimId }: { claimId: string }) {
         setError("");
         try {
           const result = await read({
+            headers: await reviewerHeaders(),
             data: { owner: parts[0], repo: parts[1], branch },
           });
           addEvidence({

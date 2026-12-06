@@ -1,3 +1,4 @@
+import { reviewerHeaders } from "@/lib/reviewer-headers";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
@@ -54,6 +55,7 @@ export function ReceiptGapChecklist({
             try {
               const r = selected;
               const out = await run({
+                headers: await reviewerHeaders(),
                 data: {
                   receipt: {
                     result: r.result as Exclude<typeof r.result, "match">,

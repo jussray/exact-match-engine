@@ -1,6 +1,22 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Provenance Date Range, Query Persistence & CSV Export", () => {
+  test.beforeEach(async ({ page }) => {
+    const email = process.env.E2E_REVIEWER_EMAIL;
+    const password = process.env.E2E_REVIEWER_PASSWORD;
+    test.skip(
+      !email ||
+        !password ||
+        !process.env.VITE_SUPABASE_URL ||
+        !process.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      "Protected provenance requires a configured reviewer test account.",
+    );
+    await page.goto("/admin/login");
+    await page.getByLabel("Email").fill(email!);
+    await page.getByLabel("Password").fill(password!);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page).toHaveURL(/\/admin\/?$/);
+  });
   test("restores valid date range from URL query parameters", async ({
     page,
   }) => {

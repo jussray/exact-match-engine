@@ -10,14 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AttacksRouteImport } from './routes/attacks'
 import { Route as ClaimsRouteImport } from './routes/claims'
 import { Route as ConnectorsRouteImport } from './routes/connectors'
 import { Route as ContinuityRouteImport } from './routes/continuity'
 import { Route as EvidenceRouteImport } from './routes/evidence'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as ReceiptsRouteImport } from './routes/receipts'
 import { Route as RulesRouteImport } from './routes/rules'
+import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as ClaimsIndexRouteImport } from './routes/claims.index'
@@ -27,6 +30,11 @@ import { Route as ClaimsNewRouteImport } from './routes/claims.new'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -59,6 +67,11 @@ const EvidenceRoute = EvidenceRouteImport.update({
   path: '/evidence',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReceiptsRoute = ReceiptsRouteImport.update({
   id: '/receipts',
   path: '/receipts',
@@ -67,6 +80,11 @@ const ReceiptsRoute = ReceiptsRouteImport.update({
 const RulesRoute = RulesRouteImport.update({
   id: '/rules',
   path: '/rules',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -97,14 +115,17 @@ const ClaimsNewRoute = ClaimsNewRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
   '/attacks': typeof AttacksRoute
   '/claims': typeof ClaimsRouteWithChildren
   '/connectors': typeof ConnectorsRoute
   '/continuity': typeof ContinuityRoute
   '/evidence': typeof EvidenceRoute
+  '/login': typeof LoginRoute
   '/receipts': typeof ReceiptsRoute
   '/rules': typeof RulesRoute
+  '/signup': typeof SignupRoute
   '/admin/login': typeof AdminLoginRoute
   '/claims/$claimId': typeof ClaimsClaimIdRoute
   '/claims/new': typeof ClaimsNewRoute
@@ -113,12 +134,15 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/attacks': typeof AttacksRoute
   '/connectors': typeof ConnectorsRoute
   '/continuity': typeof ContinuityRoute
   '/evidence': typeof EvidenceRoute
+  '/login': typeof LoginRoute
   '/receipts': typeof ReceiptsRoute
   '/rules': typeof RulesRoute
+  '/signup': typeof SignupRoute
   '/admin/login': typeof AdminLoginRoute
   '/claims/$claimId': typeof ClaimsClaimIdRoute
   '/claims/new': typeof ClaimsNewRoute
@@ -128,14 +152,17 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
   '/attacks': typeof AttacksRoute
   '/claims': typeof ClaimsRouteWithChildren
   '/connectors': typeof ConnectorsRoute
   '/continuity': typeof ContinuityRoute
   '/evidence': typeof EvidenceRoute
+  '/login': typeof LoginRoute
   '/receipts': typeof ReceiptsRoute
   '/rules': typeof RulesRoute
+  '/signup': typeof SignupRoute
   '/admin/login': typeof AdminLoginRoute
   '/claims/$claimId': typeof ClaimsClaimIdRoute
   '/claims/new': typeof ClaimsNewRoute
@@ -146,14 +173,17 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/account'
     | '/admin'
     | '/attacks'
     | '/claims'
     | '/connectors'
     | '/continuity'
     | '/evidence'
+    | '/login'
     | '/receipts'
     | '/rules'
+    | '/signup'
     | '/admin/login'
     | '/claims/$claimId'
     | '/claims/new'
@@ -162,12 +192,15 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/account'
     | '/attacks'
     | '/connectors'
     | '/continuity'
     | '/evidence'
+    | '/login'
     | '/receipts'
     | '/rules'
+    | '/signup'
     | '/admin/login'
     | '/claims/$claimId'
     | '/claims/new'
@@ -176,14 +209,17 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/account'
     | '/admin'
     | '/attacks'
     | '/claims'
     | '/connectors'
     | '/continuity'
     | '/evidence'
+    | '/login'
     | '/receipts'
     | '/rules'
+    | '/signup'
     | '/admin/login'
     | '/claims/$claimId'
     | '/claims/new'
@@ -193,14 +229,17 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRouteWithChildren
   AttacksRoute: typeof AttacksRoute
   ClaimsRoute: typeof ClaimsRouteWithChildren
   ConnectorsRoute: typeof ConnectorsRoute
   ContinuityRoute: typeof ContinuityRoute
   EvidenceRoute: typeof EvidenceRoute
+  LoginRoute: typeof LoginRoute
   ReceiptsRoute: typeof ReceiptsRoute
   RulesRoute: typeof RulesRoute
+  SignupRoute: typeof SignupRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -210,6 +249,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -254,6 +300,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EvidenceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/receipts': {
       id: '/receipts'
       path: '/receipts'
@@ -266,6 +319,13 @@ declare module '@tanstack/react-router' {
       path: '/rules'
       fullPath: '/rules'
       preLoaderRoute: typeof RulesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -335,14 +395,17 @@ const ClaimsRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountRoute: AccountRoute,
   AdminRoute: AdminRouteWithChildren,
   AttacksRoute: AttacksRoute,
   ClaimsRoute: ClaimsRouteWithChildren,
   ConnectorsRoute: ConnectorsRoute,
   ContinuityRoute: ContinuityRoute,
   EvidenceRoute: EvidenceRoute,
+  LoginRoute: LoginRoute,
   ReceiptsRoute: ReceiptsRoute,
   RulesRoute: RulesRoute,
+  SignupRoute: SignupRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

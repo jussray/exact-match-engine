@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import appCss from "../styles.css?url";
+import { CustomerWelcome } from "@/components/CustomerEntry";
 import { Nav } from "../components/recon/Nav";
 import { AuthProvider, useAuth } from "../lib/auth";
 import { entryView } from "../lib/recon/entry-view";
@@ -86,7 +87,7 @@ function PublicHeader() {
           Exact Match Engine
         </Link>
         <Link
-          to="/admin/login"
+          to="/login"
           className="rounded border border-primary px-4 py-2 text-sm text-primary"
         >
           Sign in
@@ -98,7 +99,7 @@ function PublicHeader() {
 function EntryBoundary() {
   const auth = useAuth();
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const view = entryView(path, auth.ready, auth.canReview);
+  const view = entryView(path, auth.ready, auth.canReview, Boolean(auth.user));
   const outlet = (
     <main id="main" className="mx-auto max-w-screen-2xl px-4 py-6 lg:px-8">
       <Outlet />
@@ -113,10 +114,31 @@ function EntryBoundary() {
     );
   if (view === "public-home")
     return (
-      <ReconProvider key="public-demo">
+      <>
         <PublicHeader />
-        {outlet}
-      </ReconProvider>
+        <main id="main" className="px-4">
+          <CustomerWelcome />
+        </main>
+      </>
+    );
+  if (view === "account")
+    return (
+      <>
+        <PublicHeader />
+        <div key={auth.user?.id}>{outlet}</div>
+      </>
+    );
+  if (view === "customer-restricted")
+    return (
+      <>
+        <PublicHeader />
+        <main id="main" className="mx-auto max-w-lg space-y-4 px-4 py-8">
+          <h1 className="text-xl font-bold">Sign in to open your account</h1>
+          <Link to="/login" className="text-primary underline">
+            Go to sign in
+          </Link>
+        </main>
+      </>
     );
   if (view === "login")
     return (
@@ -130,7 +152,7 @@ function EntryBoundary() {
       <PublicHeader />
       <main id="main" className="mx-auto max-w-screen-2xl px-4 py-6 lg:px-8">
         {view === "loading" ? (
-          <p role="status">Checking reviewer access…</p>
+          <p role="status">Checking access…</p>
         ) : (
           <section className="panel mx-auto max-w-xl space-y-4 p-6">
             <h1 className="text-xl font-bold">
