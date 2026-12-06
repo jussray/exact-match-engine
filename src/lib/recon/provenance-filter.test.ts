@@ -13,7 +13,11 @@ import {
   witnessTime,
 } from "./provenance-filter";
 
-function receipt(id: string, created_at: string, patch: Partial<ReconciliationReceipt> = {}): ReconciliationReceipt {
+function receipt(
+  id: string,
+  created_at: string,
+  patch: Partial<ReconciliationReceipt> = {},
+): ReconciliationReceipt {
   return {
     id,
     run_id: "run-1",
@@ -52,8 +56,14 @@ describe("Query Parameter Validation & Date Sanitization", () => {
     expect(isValidDateString("2026-10-")).toBe(false);
     expect(isValidDateString("2026-1-1")).toBe(false);
 
-    expect(sanitizeDateRange("2026-10", "2026-10-31")).toEqual({ from: "", to: "2026-10-31" });
-    expect(sanitizeDateRange("2026-10-01", "2026")).toEqual({ from: "2026-10-01", to: "" });
+    expect(sanitizeDateRange("2026-10", "2026-10-31")).toEqual({
+      from: "",
+      to: "2026-10-31",
+    });
+    expect(sanitizeDateRange("2026-10-01", "2026")).toEqual({
+      from: "2026-10-01",
+      to: "",
+    });
   });
 
   it("handles invalid query parameters gracefully", () => {
@@ -62,24 +72,43 @@ describe("Query Parameter Validation & Date Sanitization", () => {
     expect(isValidDateString("garbage-text")).toBe(false);
     expect(isValidDateString("2026-99-99")).toBe(false);
 
-    expect(sanitizeDateRange("garbage", "2026-10-31")).toEqual({ from: "", to: "2026-10-31" });
-    expect(sanitizeDateRange("not-a-date", "2026-99-99")).toEqual({ from: "", to: "" });
+    expect(sanitizeDateRange("garbage", "2026-10-31")).toEqual({
+      from: "",
+      to: "2026-10-31",
+    });
+    expect(sanitizeDateRange("not-a-date", "2026-99-99")).toEqual({
+      from: "",
+      to: "",
+    });
   });
 
   it("handles reversed query parameters gracefully by swapping bounds into chronological order", () => {
-    expect(sanitizeDateRange("2026-10-31", "2026-10-01")).toEqual({ from: "2026-10-01", to: "2026-10-31" });
-    expect(sanitizeDateRange("2026-10-21", "2026-10-19")).toEqual({ from: "2026-10-19", to: "2026-10-21" });
+    expect(sanitizeDateRange("2026-10-31", "2026-10-01")).toEqual({
+      from: "2026-10-01",
+      to: "2026-10-31",
+    });
+    expect(sanitizeDateRange("2026-10-21", "2026-10-19")).toEqual({
+      from: "2026-10-19",
+      to: "2026-10-21",
+    });
   });
 
   it("preserves valid in-order ranges", () => {
-    expect(sanitizeDateRange("2026-10-01", "2026-10-31")).toEqual({ from: "2026-10-01", to: "2026-10-31" });
+    expect(sanitizeDateRange("2026-10-01", "2026-10-31")).toEqual({
+      from: "2026-10-01",
+      to: "2026-10-31",
+    });
   });
 });
 
 describe("CSV Export Formatting & Sanitization", () => {
   it("formats valid ISO timestamp to YYYY-MM-DD HH:mm:ss.sss UTC", () => {
-    expect(formatWitnessUtc("2026-10-29T04:29:19.974Z")).toBe("2026-10-29 04:29:19.974 UTC");
-    expect(formatWitnessUtc("2026-01-01T00:00:00.000Z")).toBe("2026-01-01 00:00:00.000 UTC");
+    expect(formatWitnessUtc("2026-10-29T04:29:19.974Z")).toBe(
+      "2026-10-29 04:29:19.974 UTC",
+    );
+    expect(formatWitnessUtc("2026-01-01T00:00:00.000Z")).toBe(
+      "2026-01-01 00:00:00.000 UTC",
+    );
   });
 
   it("handles undefined, empty, or invalid timestamps gracefully", () => {
@@ -104,8 +133,8 @@ describe("CSV Export Formatting & Sanitization", () => {
 
   it("neutralizes formula-like values to prevent spreadsheet code execution", () => {
     expect(csvCell("=SUM(A1:B10)")).toBe('"\'=SUM(A1:B10)"');
-    expect(csvCell("+123456")).toBe('"\'\+123456"');
-    expect(csvCell("-789012")).toBe('"\'\-789012"');
+    expect(csvCell("+123456")).toBe('"\'+123456"');
+    expect(csvCell("-789012")).toBe('"\'-789012"');
     expect(csvCell("@cmd")).toBe('"\'@cmd"');
   });
 
@@ -116,13 +145,13 @@ describe("CSV Export Formatting & Sanitization", () => {
 
   it("exports only non-authorizing receipt rows with BOM, formatted UTC timestamps and formula escaping", () => {
     const row = receipt("receipt-1", "2026-10-20T12:00:00.000Z", {
-      witness_source: " =HYPERLINK(\"https://example.invalid\",\"click\")",
+      witness_source: ' =HYPERLINK("https://example.invalid","click")',
       witness_raw_value: "+2+2",
     });
     const csv = witnessReceiptsCsv([row]);
     expect(csv.startsWith("\uFEFF")).toBe(true);
     expect(csv).toContain("witness_time_utc");
-    expect(csv).toContain("\"false\"");
+    expect(csv).toContain('"false"');
     expect(csv).toContain("2026-10-20 12:00:00.000 UTC");
     expect(csv).toContain("\"' =HYPERLINK");
     expect(csv).toContain("'+2+2");
@@ -142,14 +171,18 @@ describe("provenance date and export integrity", () => {
       receipt("last", new Date(end!).toISOString()),
       receipt("next", new Date(end! + 1).toISOString()),
     ];
-    expect(filterByWitnessDate(rows, "2026-10-20", "2026-10-20").map((r) => r.id)).toEqual(["first", "last"]);
+    expect(
+      filterByWitnessDate(rows, "2026-10-20", "2026-10-20").map((r) => r.id),
+    ).toEqual(["first", "last"]);
   });
 
   it("uses retrieval time rather than creation time when present", () => {
     const start = localDayBound("2026-10-20", "start")!;
     const created = new Date(start + 3600_000).toISOString();
     const older = new Date(start - 3600_000).toISOString();
-    const row = receipt("older-witness", created, { witness_retrieved_at: older });
+    const row = receipt("older-witness", created, {
+      witness_retrieved_at: older,
+    });
     expect(witnessTime(row)).toBe(older);
     expect(filterByWitnessDate([row], "2026-10-20", "2026-10-20")).toEqual([]);
   });
@@ -167,7 +200,10 @@ describe("provenance date and export integrity", () => {
       const range = presetWitnessRange(days, now);
       const first = new Date(now);
       first.setDate(first.getDate() - (days - 1));
-      expect(range).toEqual({ from: localDateString(first), to: localDateString(now) });
+      expect(range).toEqual({
+        from: localDateString(first),
+        to: localDateString(now),
+      });
     }
   });
 });

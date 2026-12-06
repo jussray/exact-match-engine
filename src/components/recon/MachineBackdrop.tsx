@@ -29,14 +29,32 @@ export function MachineBackdrop() {
       >
         <defs>
           <radialGradient id="machine-core" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" style={{ stopColor: primary, stopOpacity: 0.5 }} />
-            <stop offset="45%" style={{ stopColor: primary, stopOpacity: 0.12 }} />
-            <stop offset="100%" style={{ stopColor: primary, stopOpacity: 0 }} />
+            <stop
+              offset="0%"
+              style={{ stopColor: primary, stopOpacity: 0.5 }}
+            />
+            <stop
+              offset="45%"
+              style={{ stopColor: primary, stopOpacity: 0.12 }}
+            />
+            <stop
+              offset="100%"
+              style={{ stopColor: primary, stopOpacity: 0 }}
+            />
           </radialGradient>
           <radialGradient id="machine-halo" cx="50%" cy="50%" r="50%">
-            <stop offset="55%" style={{ stopColor: observed, stopOpacity: 0 }} />
-            <stop offset="82%" style={{ stopColor: observed, stopOpacity: 0.14 }} />
-            <stop offset="100%" style={{ stopColor: observed, stopOpacity: 0 }} />
+            <stop
+              offset="55%"
+              style={{ stopColor: observed, stopOpacity: 0 }}
+            />
+            <stop
+              offset="82%"
+              style={{ stopColor: observed, stopOpacity: 0.14 }}
+            />
+            <stop
+              offset="100%"
+              style={{ stopColor: observed, stopOpacity: 0 }}
+            />
           </radialGradient>
         </defs>
 
@@ -44,8 +62,20 @@ export function MachineBackdrop() {
         <circle cx="300" cy="300" r="205" fill="url(#machine-core)" />
 
         {/* outer static ring + tick ring */}
-        <circle cx="300" cy="300" r="282" style={{ stroke: observed, strokeOpacity: 0.45 }} strokeWidth="1.5" />
-        <circle cx="300" cy="300" r="252" style={{ stroke: primary, strokeOpacity: 0.35 }} strokeWidth="1" />
+        <circle
+          cx="300"
+          cy="300"
+          r="282"
+          style={{ stroke: observed, strokeOpacity: 0.45 }}
+          strokeWidth="1.5"
+        />
+        <circle
+          cx="300"
+          cy="300"
+          r="252"
+          style={{ stroke: primary, strokeOpacity: 0.35 }}
+          strokeWidth="1"
+        />
         <g style={{ stroke: primary, strokeOpacity: 0.55 }}>
           {ticks.map((deg) => (
             <line
@@ -107,22 +137,72 @@ export function MachineBackdrop() {
         </g>
 
         {/* inner machine rings + core */}
-        <circle cx="300" cy="300" r="118" style={{ stroke: primary, strokeOpacity: 0.7 }} strokeWidth="2" />
-        <circle cx="300" cy="300" r="86" style={{ stroke: observed, strokeOpacity: 0.55 }} strokeWidth="1.5" />
+        <circle
+          cx="300"
+          cy="300"
+          r="118"
+          style={{ stroke: primary, strokeOpacity: 0.7 }}
+          strokeWidth="2"
+        />
+        <circle
+          cx="300"
+          cy="300"
+          r="86"
+          style={{ stroke: observed, strokeOpacity: 0.55 }}
+          strokeWidth="1.5"
+        />
         <circle
           cx="300"
           cy="300"
           r="52"
-          style={{ fill: background, fillOpacity: 0.55, stroke: primary, strokeOpacity: 0.8 }}
+          style={{
+            fill: background,
+            fillOpacity: 0.55,
+            stroke: primary,
+            strokeOpacity: 0.8,
+          }}
           strokeWidth="2"
         />
-        <circle cx="300" cy="300" r="17" style={{ fill: primary, fillOpacity: 0.85 }} />
+        <circle
+          cx="300"
+          cy="300"
+          r="17"
+          style={{ fill: primary, fillOpacity: 0.85 }}
+        />
         <circle cx="300" cy="300" r="7" style={{ fill: background }} />
         {/* crosshair */}
-        <line x1="300" y1="196" x2="300" y2="238" style={{ stroke: primary, strokeOpacity: 0.8 }} strokeWidth="2" />
-        <line x1="300" y1="362" x2="300" y2="404" style={{ stroke: primary, strokeOpacity: 0.8 }} strokeWidth="2" />
-        <line x1="196" y1="300" x2="238" y2="300" style={{ stroke: primary, strokeOpacity: 0.8 }} strokeWidth="2" />
-        <line x1="362" y1="300" x2="404" y2="300" style={{ stroke: primary, strokeOpacity: 0.8 }} strokeWidth="2" />
+        <line
+          x1="300"
+          y1="196"
+          x2="300"
+          y2="238"
+          style={{ stroke: primary, strokeOpacity: 0.8 }}
+          strokeWidth="2"
+        />
+        <line
+          x1="300"
+          y1="362"
+          x2="300"
+          y2="404"
+          style={{ stroke: primary, strokeOpacity: 0.8 }}
+          strokeWidth="2"
+        />
+        <line
+          x1="196"
+          y1="300"
+          x2="238"
+          y2="300"
+          style={{ stroke: primary, strokeOpacity: 0.8 }}
+          strokeWidth="2"
+        />
+        <line
+          x1="362"
+          y1="300"
+          x2="404"
+          y2="300"
+          style={{ stroke: primary, strokeOpacity: 0.8 }}
+          strokeWidth="2"
+        />
       </svg>
     </div>
   );

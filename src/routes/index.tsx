@@ -18,19 +18,26 @@ import { Button } from "@/components/ui/button";
 import { scannerStatus } from "@/lib/recon/scanner-status";
 import { sanitizeDateRange } from "@/lib/recon/provenance-filter";
 export const Route = createFileRoute("/")({
-  validateSearch: (search: Record<string, unknown>): { from?: string; to?: string } =>
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { from?: string; to?: string } =>
     sanitizeDateRange(search["from"], search["to"]),
   head: () => ({
     meta: [
       { title: "Exact Match Engine — Claims to Reality" },
       {
         name: "description",
-        content: "Compare claimed state with independently observed evidence, field by field.",
+        content:
+          "Compare claimed state with independently observed evidence, field by field.",
       },
-      { property: "og:title", content: "Exact Match Engine — Claims to Reality" },
+      {
+        property: "og:title",
+        content: "Exact Match Engine — Claims to Reality",
+      },
       {
         property: "og:description",
-        content: "Compare claimed state with independently observed evidence, field by field.",
+        content:
+          "Compare claimed state with independently observed evidence, field by field.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -39,13 +46,48 @@ export const Route = createFileRoute("/")({
   component: Dashboard,
 });
 const features = [
-  { to: "/", name: "Dashboard", index: "01", description: "Current comparison state" },
-  { to: "/claims", name: "Claims", index: "02", description: "Expected state & scope" },
-  { to: "/evidence", name: "Evidence", index: "03", description: "Observed witness values" },
-  { to: "/claims", name: "Reconciliation", index: "04", description: "Field-by-field comparison" },
-  { to: "/attacks", name: "Attacks", index: "05", description: "Independent challenges" },
-  { to: "/continuity", name: "Continuity", index: "06", description: "Stale proof & lineage" },
-  { to: "/receipts", name: "Receipts", index: "07", description: "Traceable findings" },
+  {
+    to: "/",
+    name: "Dashboard",
+    index: "01",
+    description: "Current comparison state",
+  },
+  {
+    to: "/claims",
+    name: "Claims",
+    index: "02",
+    description: "Expected state & scope",
+  },
+  {
+    to: "/evidence",
+    name: "Evidence",
+    index: "03",
+    description: "Observed witness values",
+  },
+  {
+    to: "/claims",
+    name: "Reconciliation",
+    index: "04",
+    description: "Field-by-field comparison",
+  },
+  {
+    to: "/attacks",
+    name: "Attacks",
+    index: "05",
+    description: "Independent challenges",
+  },
+  {
+    to: "/continuity",
+    name: "Continuity",
+    index: "06",
+    description: "Stale proof & lineage",
+  },
+  {
+    to: "/receipts",
+    name: "Receipts",
+    index: "07",
+    description: "Traceable findings",
+  },
 ] as const;
 /** Canonical comparison fields shown in the hero lab (product blueprint). */
 const BLUEPRINT_FIELDS = [
@@ -69,14 +111,23 @@ function Dashboard() {
       (!owner.updated_at || r.created_at >= owner.updated_at)
     );
   });
-  const recent = [...currentReceipts].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
-  const activeReceipts = recent ? currentReceipts.filter((r) => r.run_id === recent.run_id) : [];
-  const latest = activeReceipts.find((r) => r.result === "exact_version_mismatch") ?? recent;
-  const claim = latest ? state.claims.find((c) => c.id === latest.claim_id) : undefined;
+  const recent = [...currentReceipts].sort((a, b) =>
+    b.created_at.localeCompare(a.created_at),
+  )[0];
+  const activeReceipts = recent
+    ? currentReceipts.filter((r) => r.run_id === recent.run_id)
+    : [];
+  const latest =
+    activeReceipts.find((r) => r.result === "exact_version_mismatch") ?? recent;
+  const claim = latest
+    ? state.claims.find((c) => c.id === latest.claim_id)
+    : undefined;
   const claimed = claim ? parseFields(claim.expected_version) : null;
   const observed = latest ? parseFields(latest.observed_version || "") : null;
   const mismatchedFields = new Set(
-    activeReceipts.filter((r) => r.result === "exact_version_mismatch").map((r) => r.field),
+    activeReceipts
+      .filter((r) => r.result === "exact_version_mismatch")
+      .map((r) => r.field),
   );
   const runResult = scannerStatus(activeReceipts);
   const counts = [
@@ -92,7 +143,9 @@ function Dashboard() {
     },
     {
       label: "Mismatched",
-      value: currentReceipts.filter((r) => r.result === "exact_version_mismatch").length,
+      value: currentReceipts.filter(
+        (r) => r.result === "exact_version_mismatch",
+      ).length,
       to: "/receipts",
     },
     {
@@ -137,8 +190,9 @@ function Dashboard() {
               <em className="not-italic text-primary">Match Reality?</em>
             </h1>
             <p className="mt-6 max-w-md text-sm leading-7 text-foreground/80">
-              The Exact Match Engine compares what is claimed against what is actually observed.
-              Every field has a finding. Every finding has a traceable receipt.
+              The Exact Match Engine compares what is claimed against what is
+              actually observed. Every field has a finding. Every finding has a
+              traceable receipt.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="h-12 px-6">
@@ -162,25 +216,31 @@ function Dashboard() {
               <p className="text-xs font-bold uppercase text-primary sm:text-sm">
                 01 / Claimed state
               </p>
-              <p className="mt-2 text-[10px] text-muted-foreground">EXPECTED / ASSERTED</p>
+              <p className="mt-2 text-[10px] text-muted-foreground">
+                EXPECTED / ASSERTED
+              </p>
               <dl className="mt-8 space-y-4">
-                {claimed ? (
-                  Object.entries(claimed).map(([k, v]) => (
-                    <div key={k} className="border-b border-primary/30 pb-2">
-                      <dt className="text-[10px] text-muted-foreground break-all">{k}</dt>
-                      <dd className="mt-1 break-all font-mono text-xs text-primary">{v}</dd>
-                    </div>
-                  ))
-                ) : (
-                  BLUEPRINT_FIELDS.map((k) => (
-                    <div key={k} className="border-b border-primary/30 pb-2">
-                      <dt className="text-[10px] text-muted-foreground break-all">{k}</dt>
-                      <dd className="mt-1 font-mono text-xs text-muted-foreground">
-                        Awaiting claim
-                      </dd>
-                    </div>
-                  ))
-                )}
+                {claimed
+                  ? Object.entries(claimed).map(([k, v]) => (
+                      <div key={k} className="border-b border-primary/30 pb-2">
+                        <dt className="text-[10px] text-muted-foreground break-all">
+                          {k}
+                        </dt>
+                        <dd className="mt-1 break-all font-mono text-xs text-primary">
+                          {v}
+                        </dd>
+                      </div>
+                    ))
+                  : BLUEPRINT_FIELDS.map((k) => (
+                      <div key={k} className="border-b border-primary/30 pb-2">
+                        <dt className="text-[10px] text-muted-foreground break-all">
+                          {k}
+                        </dt>
+                        <dd className="mt-1 font-mono text-xs text-muted-foreground">
+                          Awaiting claim
+                        </dd>
+                      </div>
+                    ))}
               </dl>
             </div>
             <div
@@ -208,32 +268,36 @@ function Dashboard() {
               <p className="text-xs font-bold uppercase text-observed sm:text-sm">
                 02 / Observed state
               </p>
-              <p className="mt-2 text-[10px] text-muted-foreground">WITNESS / EVIDENCE</p>
+              <p className="mt-2 text-[10px] text-muted-foreground">
+                WITNESS / EVIDENCE
+              </p>
               <dl className="mt-8 space-y-4">
-                {latest && observed ? (
-                  Object.entries(observed).map(([k, v]) => (
-                    <div
-                      key={k}
-                      className={`border-b pb-2 ${mismatchedFields.has(k) ? "border-destructive motion-safe:translate-x-1" : "border-observed/30"}`}
-                    >
-                      <dt className="text-[10px] text-muted-foreground break-all">{k}</dt>
-                      <dd
-                        className={`mt-1 break-all font-mono text-xs ${mismatchedFields.has(k) ? "text-destructive" : "text-observed"}`}
+                {latest && observed
+                  ? Object.entries(observed).map(([k, v]) => (
+                      <div
+                        key={k}
+                        className={`border-b pb-2 ${mismatchedFields.has(k) ? "border-destructive motion-safe:translate-x-1" : "border-observed/30"}`}
                       >
-                        {v || "Not observed"}
-                      </dd>
-                    </div>
-                  ))
-                ) : (
-                  BLUEPRINT_FIELDS.map((k) => (
-                    <div key={k} className="border-b border-observed/30 pb-2">
-                      <dt className="text-[10px] text-muted-foreground break-all">{k}</dt>
-                      <dd className="mt-1 font-mono text-xs text-muted-foreground">
-                        Not observed
-                      </dd>
-                    </div>
-                  ))
-                )}
+                        <dt className="text-[10px] text-muted-foreground break-all">
+                          {k}
+                        </dt>
+                        <dd
+                          className={`mt-1 break-all font-mono text-xs ${mismatchedFields.has(k) ? "text-destructive" : "text-observed"}`}
+                        >
+                          {v || "Not observed"}
+                        </dd>
+                      </div>
+                    ))
+                  : BLUEPRINT_FIELDS.map((k) => (
+                      <div key={k} className="border-b border-observed/30 pb-2">
+                        <dt className="text-[10px] text-muted-foreground break-all">
+                          {k}
+                        </dt>
+                        <dd className="mt-1 font-mono text-xs text-muted-foreground">
+                          Not observed
+                        </dd>
+                      </div>
+                    ))}
               </dl>
             </div>
             <div
@@ -263,7 +327,10 @@ function Dashboard() {
           </div>
         </div>
       </section>
-      <section id="how-it-works" className="-mx-4 border-b border-border bg-surface lg:-mx-8">
+      <section
+        id="how-it-works"
+        className="-mx-4 border-b border-border bg-surface lg:-mx-8"
+      >
         <div className="mx-auto grid max-w-screen-2xl grid-cols-1 divide-y divide-border px-4 sm:grid-cols-5 sm:divide-x sm:divide-y-0 lg:px-8">
           {[
             "Compare claims to reality",
@@ -291,9 +358,15 @@ function Dashboard() {
         </div>
         <div className="grid grid-cols-2 gap-px border border-border bg-border md:grid-cols-3 xl:grid-cols-6">
           {counts.map((c) => (
-            <Link to={c.to} key={c.label} className="bg-background p-5 hover:bg-surface">
+            <Link
+              to={c.to}
+              key={c.label}
+              className="bg-background p-5 hover:bg-surface"
+            >
               <strong className="block text-2xl">{c.value}</strong>
-              <span className="mt-2 block text-xs text-muted-foreground">{c.label}</span>
+              <span className="mt-2 block text-xs text-muted-foreground">
+                {c.label}
+              </span>
             </Link>
           ))}
         </div>
@@ -345,7 +418,9 @@ function Dashboard() {
               <span className="text-xs text-primary">{f.index} / MODULE</span>
               <span>
                 <strong className="block text-lg">{f.name}</strong>
-                <small className="text-xs text-muted-foreground">{f.description}</small>
+                <small className="text-xs text-muted-foreground">
+                  {f.description}
+                </small>
               </span>
               <ArrowUpRight
                 size={16}
@@ -376,7 +451,9 @@ function Dashboard() {
           <div key={t.title} className="border-l border-border pl-5">
             <t.icon size={22} className="text-primary" />
             <h3 className="mt-4 font-semibold">{t.title}</h3>
-            <p className="mt-2 text-xs leading-6 text-muted-foreground">{t.body}</p>
+            <p className="mt-2 text-xs leading-6 text-muted-foreground">
+              {t.body}
+            </p>
           </div>
         ))}
       </section>

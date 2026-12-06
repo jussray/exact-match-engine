@@ -1,0 +1,10 @@
+# Exact Match Engine customer entry
+Public welcome, signup and sign-in are separate from the existing reviewer login. Customers may manage their own account and choose or revoke product-news preference after confirming their email. Customer signup does not subscribe them or confer reviewer status. The product does not send newsletters, export addresses, or collect marketing analytics through this lane.
+
+The repository keeps the existing reviewer role and reconciliation storage policy. The renderer does not mount reviewer routes for signed-out users or ordinary customers. Every existing reviewer server function independently verifies the browser's bearer with the Exact Match Supabase project and reads reviewer authority only from verified app metadata. Never log credentials or carry access tokens to another product. Billing, deterministic receipts, and reviewer permissions remain independent.
+
+Before release, use the app-scoped auth project and approved callback allowlist to verify registration, email confirmation, password login, sign-out, two-account isolation, existing reviewer persistence, optional preference on/off, and cross-product or wrong-role denial. Verify live authorization on both direct app URLs and API calls. Reconcile the existing Lovable Google/Lovable OAuth, reset, and owner-only profile implementation against the same canonical auth provider before migrating that production flow; this branch does not replace it or introduce a second provider.
+
+Rollback is the normal protected revert of this patch; no database migrations or provider changes are included. Do not restore public reviewer actions to production: maintain the last verified perimeter if rollback is needed.
+
+Account transitions now clear private views before a different access token is verified by the configured auth provider. A delayed lookup cannot restore an earlier account after switch or logout. Same-token preference updates reverify without replacing the mounted account view; a failed verification closes that view. Local tests exercise these boundaries with deterministic auth-response fixtures. They are not live two-account proof.

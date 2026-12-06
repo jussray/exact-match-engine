@@ -10,13 +10,28 @@ import {
 } from "react";
 import { useAuth } from "../auth";
 import { supabase } from "../supabase";
-import { DEFAULT_RULES, fingerprint, reconcileClaim, retainById, upsertById } from "./engine";
+import {
+  DEFAULT_RULES,
+  fingerprint,
+  reconcileClaim,
+  retainById,
+  upsertById,
+} from "./engine";
 import type { Claim, Evidence, ReconOutcome, ReconState } from "./types";
 
 const WORKSPACE_KEY = "exact-match";
 
 export function emptyState(): ReconState {
-  return { claims: [], evidence: [], receipts: [], runs: [], continuity: [], cookies: [], attacks: [], rules: DEFAULT_RULES };
+  return {
+    claims: [],
+    evidence: [],
+    receipts: [],
+    runs: [],
+    continuity: [],
+    cookies: [],
+    attacks: [],
+    rules: DEFAULT_RULES,
+  };
 }
 
 export interface SessionRun {
@@ -24,7 +39,8 @@ export interface SessionRun {
   receipts: { id: string; truth_state: string; result: string }[];
 }
 
-export type PersistenceStatus = "loading" | "unconfigured" | "unauthorized" | "saving" | "saved" | "error";
+export type PersistenceStatus =
+  "loading" | "unconfigured" | "unauthorized" | "saving" | "saved" | "error";
 
 type RepositoryIntakeInput = {
   owner: string;
@@ -64,7 +80,11 @@ const ReconContext = createContext<Ctx | null>(null);
 
 function normalizePersistedState(value: unknown): ReconState {
   if (!value || typeof value !== "object") return emptyState();
-  return { ...emptyState(), ...(value as Partial<ReconState>), rules: DEFAULT_RULES };
+  return {
+    ...emptyState(),
+    ...(value as Partial<ReconState>),
+    rules: DEFAULT_RULES,
+  };
 }
 
 export function ReconProvider({ children }: { children: ReactNode }) {
@@ -165,8 +185,12 @@ export function ReconProvider({ children }: { children: ReactNode }) {
 
   const requireWritable = useCallback(() => {
     if (!auth.canReview) throw new Error("Reviewer authorization is required.");
-    if (!backendLoaded || !supabase) throw new Error("Exact Match database is not ready.");
-    if (persistence === "error") throw new Error(`Exact Match persistence is blocked: ${persistenceError || "unknown database error"}`);
+    if (!backendLoaded || !supabase)
+      throw new Error("Exact Match database is not ready.");
+    if (persistence === "error")
+      throw new Error(
+        `Exact Match persistence is blocked: ${persistenceError || "unknown database error"}`,
+      );
   }, [auth.canReview, backendLoaded, persistence, persistenceError]);
 
   const addClaim = useCallback<Ctx["addClaim"]>(
@@ -175,7 +199,9 @@ export function ReconProvider({ children }: { children: ReactNode }) {
       const now = new Date().toISOString();
       const claim: Claim = {
         ...input,
-        id: `claim-${fingerprint(input.reconciliation_key + now).slice(0, 10).toLowerCase()}`,
+        id: `claim-${fingerprint(input.reconciliation_key + now)
+          .slice(0, 10)
+          .toLowerCase()}`,
         truth_state: "UNKNOWN",
         created_at: now,
       };
@@ -191,20 +217,46 @@ export function ReconProvider({ children }: { children: ReactNode }) {
       setState((s) => {
         const previous = s.claims.find((c) => c.id === id);
         if (!previous) return s;
-        const changed = ["expected_version", "scope", "evidence_domain", "reconciliation_key", "depends_on"].some(
-          (key) => JSON.stringify(previous[key as keyof Claim]) !== JSON.stringify(patch[key as keyof Claim] ?? previous[key as keyof Claim]),
+        const changed = [
+          "expected_version",
+          "scope",
+          "evidence_domain",
+          "reconciliation_key",
+          "depends_on",
+        ].some(
+          (key) =>
+            JSON.stringify(previous[key as keyof Claim]) !==
+            JSON.stringify(
+              patch[key as keyof Claim] ?? previous[key as keyof Claim],
+            ),
         );
         return {
           ...s,
           claims: s.claims.map((c) =>
             c.id === id
-              ? { ...c, ...patch, ...(changed ? { truth_state: "UNKNOWN" as const, updated_at: new Date().toISOString() } : {}) }
+              ? {
+                  ...c,
+                  ...patch,
+                  ...(changed
+                    ? {
+                        truth_state: "UNKNOWN" as const,
+                        updated_at: new Date().toISOString(),
+                      }
+                    : {}),
+                }
               : c,
           ),
           cookies: changed
             ? s.cookies.map((c) =>
-                c.reconciliation_key.startsWith(`${previous.reconciliation_key}::`) && c.status !== "superseded"
-                  ? { ...c, status: "superseded" as const, invalidation_reason: "Claim definition changed; re-reconciliation required." }
+                c.reconciliation_key.startsWith(
+                  `${previous.reconciliation_key}::`,
+                ) && c.status !== "superseded"
+                  ? {
+                      ...c,
+                      status: "superseded" as const,
+                      invalidation_reason:
+                        "Claim definition changed; re-reconciliation required.",
+                    }
                   : c,
               )
             : s.cookies,
@@ -220,7 +272,11 @@ export function ReconProvider({ children }: { children: ReactNode }) {
       const now = new Date().toISOString();
       const evidence: Evidence = {
         ...input,
-        id: `ev-${fingerprint(input.claim_id + input.reference + input.observed_version + now).slice(0, 10).toLowerCase()}`,
+        id: `ev-${fingerprint(
+          input.claim_id + input.reference + input.observed_version + now,
+        )
+          .slice(0, 10)
+          .toLowerCase()}`,
         observed_at: now,
       };
       setState((s) => ({ ...s, evidence: [...s.evidence, evidence] }));
@@ -234,11 +290,20 @@ export function ReconProvider({ children }: { children: ReactNode }) {
       requireWritable();
       const claim = state.claims.find((c) => c.id === claimId);
       if (!claim) return null;
-      const result = reconcileClaim(claim, state.evidence, state.rules, new Date().toISOString());
+      const result = reconcileClaim(
+        claim,
+        state.evidence,
+        state.rules,
+        new Date().toISOString(),
+      );
       const newCookieIds = new Set(result.cookies.map((c) => c.id));
       setState((s) => ({
         ...s,
-        claims: s.claims.map((c) => (c.id === claimId ? { ...c, truth_state: result.claim_truth_state } : c)),
+        claims: s.claims.map((c) =>
+          c.id === claimId
+            ? { ...c, truth_state: result.claim_truth_state }
+            : c,
+        ),
         receipts: retainById(s.receipts, result.receipts),
         runs: upsertById(s.runs, [result.run]),
         continuity: upsertById(s.continuity, result.continuity),
@@ -247,7 +312,12 @@ export function ReconProvider({ children }: { children: ReactNode }) {
             c.reconciliation_key.startsWith(`${claim.reconciliation_key}::`) &&
             !newCookieIds.has(c.id) &&
             (c.status === "current" || c.status === "stale")
-              ? { ...c, status: "superseded" as const, invalidation_reason: "Superseded by a newer reconciliation run." }
+              ? {
+                  ...c,
+                  status: "superseded" as const,
+                  invalidation_reason:
+                    "Superseded by a newer reconciliation run.",
+                }
               : c,
           ),
           result.cookies,
@@ -257,7 +327,11 @@ export function ReconProvider({ children }: { children: ReactNode }) {
       if (result.receipts.length > 0) {
         setSessionRun({
           completed_at: new Date().toISOString(),
-          receipts: result.receipts.map((r) => ({ id: r.id, truth_state: r.truth_state, result: r.result })),
+          receipts: result.receipts.map((r) => ({
+            id: r.id,
+            truth_state: r.truth_state,
+            result: r.result,
+          })),
         });
       }
       return result;
@@ -271,7 +345,11 @@ export function ReconProvider({ children }: { children: ReactNode }) {
       const now = new Date().toISOString();
       const reconciliationKey = `github/${input.owner}/${input.repo}/${input.branch}`;
       const claim: Claim = {
-        id: `claim-${fingerprint(reconciliationKey + input.expectedVersion + now).slice(0, 10).toLowerCase()}`,
+        id: `claim-${fingerprint(
+          reconciliationKey + input.expectedVersion + now,
+        )
+          .slice(0, 10)
+          .toLowerCase()}`,
         statement: `GitHub ${input.owner}/${input.repo}@${input.branch} matches the claimed head SHA`,
         truth_state: "UNKNOWN",
         scope: "repository",
@@ -284,7 +362,11 @@ export function ReconProvider({ children }: { children: ReactNode }) {
         created_at: now,
       };
       const evidence: Evidence = {
-        id: `ev-${fingerprint(claim.id + input.source + input.observedVersion + now).slice(0, 10).toLowerCase()}`,
+        id: `ev-${fingerprint(
+          claim.id + input.source + input.observedVersion + now,
+        )
+          .slice(0, 10)
+          .toLowerCase()}`,
         claim_id: claim.id,
         domain: "project",
         kind: "GitHub branch head",
@@ -302,7 +384,10 @@ export function ReconProvider({ children }: { children: ReactNode }) {
       };
       const evidenceForRun = [...state.evidence, evidence];
       const outcome = reconcileClaim(claim, evidenceForRun, state.rules, now);
-      const finalClaim: Claim = { ...claim, truth_state: outcome.claim_truth_state };
+      const finalClaim: Claim = {
+        ...claim,
+        truth_state: outcome.claim_truth_state,
+      };
       const newCookieIds = new Set(outcome.cookies.map((c) => c.id));
 
       setState((s) => ({
@@ -317,7 +402,12 @@ export function ReconProvider({ children }: { children: ReactNode }) {
             c.reconciliation_key.startsWith(`${claim.reconciliation_key}::`) &&
             !newCookieIds.has(c.id) &&
             (c.status === "current" || c.status === "stale")
-              ? { ...c, status: "superseded" as const, invalidation_reason: "Superseded by a newer reconciliation run." }
+              ? {
+                  ...c,
+                  status: "superseded" as const,
+                  invalidation_reason:
+                    "Superseded by a newer reconciliation run.",
+                }
               : c,
           ),
           outcome.cookies,
@@ -328,7 +418,11 @@ export function ReconProvider({ children }: { children: ReactNode }) {
       if (outcome.receipts.length > 0) {
         setSessionRun({
           completed_at: now,
-          receipts: outcome.receipts.map((r) => ({ id: r.id, truth_state: r.truth_state, result: r.result })),
+          receipts: outcome.receipts.map((r) => ({
+            id: r.id,
+            truth_state: r.truth_state,
+            result: r.result,
+          })),
         });
       }
 
@@ -340,7 +434,12 @@ export function ReconProvider({ children }: { children: ReactNode }) {
   const resolveAttack = useCallback<Ctx["resolveAttack"]>(
     (id) => {
       requireWritable();
-      setState((s) => ({ ...s, attacks: s.attacks.map((a) => (a.id === id ? { ...a, status: "resolved" } : a)) }));
+      setState((s) => ({
+        ...s,
+        attacks: s.attacks.map((a) =>
+          a.id === id ? { ...a, status: "resolved" } : a,
+        ),
+      }));
     },
     [requireWritable],
   );
@@ -389,7 +488,9 @@ export function ReconProvider({ children }: { children: ReactNode }) {
     ],
   );
 
-  return <ReconContext.Provider value={value}>{children}</ReconContext.Provider>;
+  return (
+    <ReconContext.Provider value={value}>{children}</ReconContext.Provider>
+  );
 }
 
 export function useRecon(): Ctx {

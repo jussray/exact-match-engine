@@ -37,12 +37,19 @@ export function TesterLoop() {
         ))}
       </ol>
       {done ? (
-        <p className="text-xs font-semibold text-verified" data-testid="loop-complete">
+        <p
+          className="text-xs font-semibold text-verified"
+          data-testid="loop-complete"
+        >
           Verification loop complete · completion receipt is ready.
         </p>
       ) : (
-        <p className="text-xs text-muted-foreground" data-testid="loop-incomplete">
-          Not complete. Run a reconciliation in this reviewer session to produce a receipt.
+        <p
+          className="text-xs text-muted-foreground"
+          data-testid="loop-incomplete"
+        >
+          Not complete. Run a reconciliation in this reviewer session to produce
+          a receipt.
         </p>
       )}
       <div className="flex flex-wrap gap-2">
@@ -72,7 +79,9 @@ export function TesterLoop() {
           onClick={() => {
             const receipt = payload();
             if (!receipt) return;
-            const blob = new Blob([JSON.stringify(receipt, null, 2)], { type: "application/json" });
+            const blob = new Blob([JSON.stringify(receipt, null, 2)], {
+              type: "application/json",
+            });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
@@ -86,7 +95,8 @@ export function TesterLoop() {
         </button>
       </div>
       <p className="text-[11px] text-muted-foreground">
-        The receipt carries only non-secret proof fields. It is non-authorizing and does not prove identity.
+        The receipt carries only non-secret proof fields. It is non-authorizing
+        and does not prove identity.
       </p>
     </section>
   );

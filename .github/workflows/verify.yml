@@ -26,6 +26,8 @@ jobs:
           bun-version: latest
       - name: Install
         run: bun install
+      - name: Lint (matches Cloudflare build gate)
+        run: npm run lint
       - name: Typecheck
         run: bun run typecheck
       - name: Unit tests
@@ -36,3 +38,10 @@ jobs:
         run: bunx playwright install --with-deps chromium
       - name: Browser proof
         run: bun run test:e2e
+      - name: Account boundary browser proof (fixture only)
+        env:
+          VITE_SUPABASE_URL: https://exact-match-fixture.invalid
+          VITE_SUPABASE_PUBLISHABLE_KEY: fixture-publishable-key-not-a-secret
+          E2E_REVIEWER_EMAIL: ''
+          E2E_REVIEWER_PASSWORD: ''
+        run: bunx playwright test -c playwright.account-fixture.config.ts
