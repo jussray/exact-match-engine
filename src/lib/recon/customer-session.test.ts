@@ -17,7 +17,8 @@ function setup() {
 describe("verified customer session boundaries", () => {
   it("hides the previous customer's account while another account is verified", async () => {
     const { observer, seen, pending, run } = setup();
-    observer.observe("token-a"); run();
+    observer.observe("token-a");
+    run();
     pending.get("token-a")!({ id: "a" });
     await Promise.resolve();
     observer.observe("token-b");
@@ -30,9 +31,11 @@ describe("verified customer session boundaries", () => {
 
   it("ignores lookup results after logout or a later login", async () => {
     const { observer, seen, pending, run } = setup();
-    observer.observe("token-a"); run();
+    observer.observe("token-a");
+    run();
     observer.observe(null);
-    observer.observe("token-b"); run();
+    observer.observe("token-b");
+    run();
     pending.get("token-a")!({ id: "a" });
     await Promise.resolve();
     expect(seen.at(-1)).toEqual([null, false]);
@@ -43,7 +46,8 @@ describe("verified customer session boundaries", () => {
 
   it("keeps the same verified account mounted on a preference update", async () => {
     const { observer, seen, pending, run } = setup();
-    observer.observe("token-a"); run();
+    observer.observe("token-a");
+    run();
     pending.get("token-a")!({ id: "a" });
     await Promise.resolve();
     observer.observe("token-a");

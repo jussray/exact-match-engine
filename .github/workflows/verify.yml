@@ -26,6 +26,8 @@ jobs:
           bun-version: latest
       - name: Install
         run: bun install
+      - name: Lint (matches Cloudflare build gate)
+        run: npm run lint
       - name: Typecheck
         run: bun run typecheck
       - name: Unit tests

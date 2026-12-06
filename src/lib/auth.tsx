@@ -41,13 +41,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     const client = supabase;
-    const observer = createSessionObserver<User>(async (token) => {
-      const { data, error } = await client.auth.getUser(token);
-      return error ? null : data.user;
-    }, (verifiedUser, verifiedReady) => {
-      setUser(verifiedUser);
-      setReady(verifiedReady);
-    });
+    const observer = createSessionObserver<User>(
+      async (token) => {
+        const { data, error } = await client.auth.getUser(token);
+        return error ? null : data.user;
+      },
+      (verifiedUser, verifiedReady) => {
+        setUser(verifiedUser);
+        setReady(verifiedReady);
+      },
+    );
 
     const { data } = client.auth.onAuthStateChange((_event, session) => {
       observer.observe(session?.access_token ?? null);
@@ -60,13 +63,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = useCallback(async (email: string, password: string) => {
-    if (!supabase) throw new Error("Exact Match persistence is not configured.");
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (!supabase)
+      throw new Error("Exact Match persistence is not configured.");
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
     if (error) throw error;
     const role = reviewerRole(data.user);
     if (!role) {
       await supabase.auth.signOut();
-      throw new Error("This account is authenticated but is not an authorized Exact Match reviewer.");
+      throw new Error(
+        "This account is authenticated but is not an authorized Exact Match reviewer.",
+      );
     }
   }, []);
 

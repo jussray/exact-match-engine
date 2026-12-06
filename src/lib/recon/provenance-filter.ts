@@ -15,7 +15,9 @@ export function isValidDateString(val: unknown): val is string {
   const date = new Date(0);
   date.setFullYear(y, mo, d);
   date.setHours(0, 0, 0, 0);
-  return date.getFullYear() === y && date.getMonth() === mo && date.getDate() === d;
+  return (
+    date.getFullYear() === y && date.getMonth() === mo && date.getDate() === d
+  );
 }
 
 /**
@@ -41,7 +43,10 @@ export function sanitizeDateRange(
  * Convert a YYYY-MM-DD date (as typed in a date input, the reviewer's local calendar day)
  * into an inclusive UTC millisecond bound. `end` covers the whole local day.
  */
-export function localDayBound(date: string, edge: "start" | "end"): number | null {
+export function localDayBound(
+  date: string,
+  edge: "start" | "end",
+): number | null {
   if (!isValidDateString(date)) return null;
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date.trim())!;
   const [y, mo, d] = [Number(m[1]), Number(m[2]) - 1, Number(m[3])];
@@ -149,7 +154,9 @@ export function witnessReceiptsCsv(receipts: ReconciliationReceipt[]): string {
     "false",
   ]);
   return (
-    "\uFEFF" + [header, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n"
+    "\uFEFF" +
+    [header, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n") +
+    "\r\n"
   );
 }
 

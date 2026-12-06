@@ -3,7 +3,9 @@
 export function createSessionObserver<T>(
   verify: (token: string) => Promise<T | null>,
   publish: (identity: T | null, ready: boolean) => void,
-  defer: (task: () => void) => void = (task) => { setTimeout(task, 0); },
+  defer: (task: () => void) => void = (task) => {
+    setTimeout(task, 0);
+  },
 ) {
   let generation = 0;
   let verifiedToken: string | null = null;
@@ -23,7 +25,11 @@ export function createSessionObserver<T>(
         if (attempt !== generation) return;
         void (async () => {
           let identity: T | null = null;
-          try { identity = await verify(token); } catch { /* Fail closed. */ }
+          try {
+            identity = await verify(token);
+          } catch {
+            /* Fail closed. */
+          }
           if (attempt !== generation) return;
           verifiedToken = identity ? token : null;
           publish(identity, true);

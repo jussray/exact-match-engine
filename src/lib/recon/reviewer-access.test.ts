@@ -20,9 +20,15 @@ describe("customer and reviewer access", () => {
   });
   it("refuses an unauthenticated caller, an outage, and an ordinary customer's requested role", async () => {
     expect(await reviewerAccess("Bearer a.b.c", async () => null)).toBe(401);
-    expect(await reviewerAccess("Bearer a.b.c", async () => { throw new Error("offline"); })).toBe(401);
+    expect(
+      await reviewerAccess("Bearer a.b.c", async () => {
+        throw new Error("offline");
+      }),
+    ).toBe(401);
     const customer = { app_metadata: {}, user_metadata: { role: "admin" } };
-    expect(await reviewerAccess("Bearer a.b.c", async () => customer)).toBe(403);
+    expect(await reviewerAccess("Bearer a.b.c", async () => customer)).toBe(
+      403,
+    );
   });
   it("lets provider-verified, separately assigned reviewers through", async () => {
     for (const role of ["reviewer", "admin"]) {
