@@ -449,3 +449,6 @@ export function retainById<T extends { id: string }>(
   for (const item of incoming) if (!map.has(item.id)) map.set(item.id, item);
   return Array.from(map.values());
 }
+
+export { compareLegalEvidence } from "./legal-evidence";
+export type { LegalEvidenceReceipt } from "./legal-evidence";
