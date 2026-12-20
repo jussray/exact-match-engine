@@ -1,5 +1,12 @@
 # Exact Match Engine
 
+## Current source evidence — 2026-12-20
+
+**Current main:** `78f3a4b0c80b520c47875a447d3955fbcfb77961`. Exact-main Verify, Agent Contract and Secret History Scan passed.
+
+The README below describes the deterministic reconciliation product and its source contracts. It also says the complete customer-facing application is still being restored. Do not infer a live production UI, deployed service, or real external reconciliation run from passing source/build checks.
+
+
 **Claims to Reality.**
 
 Exact Match Engine is a deterministic reconciliation product for comparing claimed state with independently observed evidence, field by field.
